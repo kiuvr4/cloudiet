@@ -4,4 +4,11 @@
     <string name="title_activity_main">Cloudiet</string>
     <string name="package_name">com.cloudiet.app</string>
     <string name="custom_url_scheme">com.cloudiet.app</string>
+    <string name="widget_desc">Ringkasan Cloudiet hari ini</string>
+    <string name="widget_ring_label">Cloudiet · Cincin</string>
+    <string name="widget_type_label">Cloudiet · Tipografi</string>
+    <string name="widget_full_label">Cloudiet · Lengkap</string>
+    <string name="widget_ring_desc">Sisa kalori hari ini dalam cincin</string>
+    <string name="widget_type_desc">Sisa kalori dengan angka besar bergaya majalah</string>
+    <string name="widget_full_desc">Kalori, pesan Kumo, protein, tombol tambah makan dan air</string>
 </resources>

@@ -7,7 +7,7 @@ const inner = logo.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 const defs = inner.match(/<defs>.*?<\/defs>/)[0];
 const cloud = inner.match(/<g transform=.*<\/g>$/)[0];
 const svg = (body, size = 512) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">${defs}${body}</svg>`);
-const star = (x, y, r) => `<path d="M${x} ${y - r}C${x + r * .18} ${y - r * .18} ${x + r * .18} ${y - r * .18} ${x + r} ${y}C${x + r * .18} ${y + r * .18} ${x + r * .18} ${y + r * .18} ${x} ${y + r}C${x - r * .18} ${y + r * .18} ${x - r * .18} ${y + r * .18} ${x - r} ${y}C${x - r * .18} ${y - r * .18} ${x - r * .18} ${y - r * .18} ${x} ${y - r}z" fill="#fff"/>`;
+const star = (x, y, r) => `<path d="M${x} ${y - r}C${x + r * .18} ${y - r * .18} ${x + r * .18} ${y - r * .18} ${x + r} ${y}C${x + r * .18} ${y + r * .18} ${x + r * .18} ${y + r * .18} ${x} ${y + r}C${x - r * .18} ${y + r * .18} ${x - r * .18} ${y + r * .18} ${x - r} ${y}C${x - r * .18} ${y - r * .18} ${x - r * .18} ${y - r * .18} ${x} ${y - r}z" fill="#f6c453"/>`;
 // Siluet awan (tanpa wajah) untuk ikon monokrom & notifikasi
 const shape = (fill) => `<g fill="${fill}"><circle cx="256" cy="246" r="86"/><circle cx="180" cy="286" r="60"/><circle cx="332" cy="286" r="60"/><circle cx="200" cy="226" r="54"/><circle cx="312" cy="226" r="54"/><rect x="120" y="270" width="272" height="92" rx="46"/></g>`;
 const fit = (body, s, dy = 0) => `<g transform="translate(256 ${256 + dy}) scale(${s}) translate(-256 -256)">${body}</g>`;

@@ -1,0 +1,76 @@
+name: Build APK
+
+on:
+  push:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.CLOUDIET_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Siapkan Android SDK (sudah terpasang di runner)
+        run: |
+          SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+
+      - name: Pasang dependensi & salin web ke Android
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: (Opsional) siapkan kunci rilis dari secrets
+        if: env.HAS_RELEASE_KEY == 'true'
+        env:
+          KS: ${{ secrets.CLOUDIET_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "CLOUDIET_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        working-directory: android
+        env:
+          CLOUDIET_KEYSTORE_PASSWORD: ${{ secrets.CLOUDIET_KEYSTORE_PASSWORD }}
+          CLOUDIET_KEY_ALIAS: ${{ secrets.CLOUDIET_KEY_ALIAS }}
+          CLOUDIET_KEY_PASSWORD: ${{ secrets.CLOUDIET_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$CLOUDIET_KEYSTORE_PATH" ]; then TASK=assembleRelease; DIR=release; else TASK=assembleDebug; DIR=debug; fi
+          ./gradlew --no-daemon $TASK
+          mkdir -p ../dist
+          cp app/build/outputs/apk/$DIR/*.apk ../dist/Cloudiet-v1.0.${{ github.run_number }}.apk
+          ls -la ../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cloudiet-v1.0.${{ github.run_number }}
+          path: dist/*.apk
+
+      - name: Terbitkan di Releases (link unduh langsung)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Cloudiet v1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*.apk
+          body: |
+            Buka halaman ini dari HP, ketuk file **.apk** di bawah untuk mengunduh, lalu pasang.
+            Versi baru bisa langsung dipasang menimpa versi lama, data tetap aman.
