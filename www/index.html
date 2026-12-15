@@ -133,7 +133,7 @@ input:focus,select:focus{border-color:var(--sky);outline:none}
 .nav svg{width:22px;height:22px}
 .nav .on{color:var(--dk);background:var(--sky);font-weight:800}
 </style>
-<nav class="nav" aria-label="Menu"><div class="wrap">
+<nav class="nav" aria-label="Menu"><div class="wrap"><div class="rail-logo" aria-hidden="true"></div>
 <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z" fill="currentColor"/></svg>Hari ini</button>
 <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Minggu</button>
 <button data-tab="sport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Olahraga</button>
@@ -306,6 +306,48 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 #toast{bottom:calc(104px + env(safe-area-inset-bottom))}
 .pn{padding-bottom:calc(24px + env(safe-area-inset-bottom));max-height:calc(90vh - env(safe-area-inset-top))}
 .pv{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+/* ===== Tablet ===== */
+.cols,.col{display:contents}
+.rail-logo{display:none}
+@media (min-width:760px){
+  body{padding:0 24px 32px 128px}
+  .nav{left:16px;top:calc(16px + env(safe-area-inset-top));bottom:calc(16px + env(safe-area-inset-bottom));right:auto;width:96px;max-width:none;margin:0;border-radius:30px}
+  .nav .wrap{display:flex;flex-direction:column;gap:6px;padding:14px 8px;height:100%;max-width:none}
+  .nav button{min-height:72px;font-size:12px;border-radius:22px;align-content:center}
+  .nav svg{width:24px;height:24px}
+  .rail-logo{display:block;width:56px;height:56px;margin:4px auto 14px;border-radius:16px;background:url(icon.png) center/cover;box-shadow:0 6px 16px #f5c84a40}
+  .wrap{max-width:none;padding:0}
+  .top{border-radius:30px;margin-top:calc(16px + env(safe-area-inset-top));padding:18px 24px 22px}
+  .top .brand{display:none}
+  .top h1{margin-top:4px}
+  main.wrap{padding-top:20px}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+  .col{display:flex;flex-direction:column}
+  .col>.meal:last-child,.col>.bars:last-child{margin-bottom:0}
+  .col>:first-child{margin-top:0!important}
+  .col>.rmh:first-child,.col>h2:first-child{margin-top:4px!important}
+  .hero{grid-template-columns:200px minmax(0,1fr);gap:28px;max-width:720px}
+  .hero .rw,.hero .ring{width:200px;height:200px}.hero .rc b{font-size:40px}
+  .st{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  #toast{bottom:calc(24px + env(safe-area-inset-bottom));left:calc(50% + 56px)}
+  /* lembar jadi kotak dialog di tengah */
+  .pn{top:0;bottom:0;left:0;right:0;margin:auto;width:min(600px,calc(100% - 48px));height:fit-content;max-height:86vh;border-radius:30px;padding:14px 22px 22px;border:1px solid #fff}
+  .chr{grid-template-columns:170px minmax(0,1fr);max-width:720px}
+  .av{width:170px;height:170px}
+}
+/* Layar lebar: ringkasan jadi panel kiri yang menempel, konten di kanan */
+@media (min-width:1100px){
+  body[data-hero="1"]{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:24px;align-items:start}
+  body[data-hero="1"] .top{position:sticky;top:calc(16px + env(safe-area-inset-top));max-height:calc(100vh - 32px);overflow:auto}
+  body[data-hero="1"] main.wrap{padding-top:calc(16px + env(safe-area-inset-top))}
+  body[data-hero="1"] .hero{grid-template-columns:1fr;justify-items:center}
+  body[data-hero="1"] .hero .rw,body[data-hero="1"] .hero .ring{width:230px;height:230px}
+  body[data-hero="1"] .hero .rc b{font-size:46px}
+  body[data-hero="1"] .st{width:100%;grid-template-columns:1fr}
+  body[data-hero="1"] .chr{grid-template-columns:1fr;justify-items:center;text-align:center}
+  body[data-hero="1"] .chr .av{width:200px;height:200px}
+  .cols{gap:24px}
+}
 /* Pengingat */
 .rm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-top:1.5px dashed #ffffffcc;padding:10px 0}
 .rm small{display:block;color:var(--mut);font-size:13px}
@@ -808,15 +850,17 @@ function topHTML(C){
   return brand+dnHTML()+`<div class="hero">${ringSVG(t.k/tgt,fmt(Math.abs(left)),left>=0?'kkal tersisa':'kkal lewat')}<div class="st"><div class="pill"><span>Target</span><b>${fmt(tgt)} kkal</b></div><div class="pill"><span>Masuk</span><b>${fmt(t.k)} kkal</b></div><div class="pill pr"><p><span>Protein</span><b>${fmt(t.pr)} / ${C.prot} g</b></p><div class="pb"><i style="width:${pp}%"></i></div></div></div></div>`;
 }
 
+const cols=(a,b)=>`<div class="cols"><div class="col">${a}</div><div class="col">${b}</div></div>`;
 function todayHTML(C){
   if(!C) return `<div class="note"><b>Isi profil dulu, ya</b>Target kalorimu dihitung dari tinggi, berat, umur, dan aktivitas.</div><button class="btn" data-tab="profile">Isi profil</button>`;
   const k=dk(cur), t=dayTot(k), log=S.log[k]||[], bon=Math.round(exTot(k)*0.5);
   let note=bon?`<div class="note"><b>Bonus olahraga +${fmt(bon)} kkal</b>Setengah dari perkiraan kalori terbakar hari ini sudah ditambahkan ke targetmu.</div>`:'';
   if(t.k>C.target+bon) note+=`<div class="note"><b>Lewat sedikit itu wajar</b>Yang dihitung rata-rata seminggu, jadi bisa diimbangi pelan-pelan di hari lain.</div>`;
-  return (k===dk(today())?kumoHTML(C,t,bon):'')+note+MEALS.map((m,mi)=>{
+  const top=(k===dk(today())?kumoHTML(C,t,bon):'')+note,ms=MEALS.map((m,mi)=>{
     const es=log.map((e,i)=>({e,i})).filter(x=>x.e.m===mi), sum=es.reduce((a,x)=>a+x.e.k*x.e.q,0);
     return `<section class="meal"><header><span class="mi" style="background:${MI[mi][0]}">${MI[mi][1]}</span><h3>${m}</h3><span>${fmt(sum)} kkal</span></header>${es.map(({e,i})=>`<div class="ent"><div><b>${esc(e.n)}</b><small>${e.q===1?'':qtxt(e.q)+' × '}${esc(e.p)} · ${f1(e.pr*e.q)} g protein</small></div><span>${fmt(e.k*e.q)}</span><button class="ic" data-act="del" data-i="${i}" aria-label="Hapus ${esc(e.n)}">${I.x}</button></div>`).join('')}${es.length>=2?`<button class="mini" data-act="cbSave" data-m="${mi}">${I.star} Simpan jadi menu favorit</button>`:''}<button class="add" data-act="open" data-m="${mi}">${I.plus} Tambah makanan</button></section>`;
-  }).join('');
+  });
+  return top?cols(top,ms.join('')):cols(ms[0]+ms[1],ms[2]+ms[3]);
 }
 
 function kumoMsg(C,t,bon){
@@ -879,7 +923,7 @@ function profileHTML(C){
   ${C.capped?`<div class="note" style="margin-top:12px"><b>Target ditahan di batas aman</b>Defisit penuh akan membuat targetmu di bawah ${fmt(C.floor)} kkal, jadi targetnya ditahan di situ. Sisa defisit lebih baik dari olahraga.</div>`:''}
   <p class="fine">Kebutuhan dihitung dengan rumus Mifflin-St Jeor. Protein sekitar 1,4 g per kg berat badan supaya tetap kenyang dan otot terjaga.</p>`:'';
   const cus=S.custom.length?`<h2 style="margin-top:26px">Makanan buatanmu</h2>${S.custom.map(f=>`<div class="cl"><div><b>${esc(f.n)}</b><small>${esc(f.p)} · ${fmt(f.k)} kkal · ${f1(f.pr)} g protein</small></div><button class="ic" data-act="delc" data-id="${f.id}" aria-label="Hapus ${esc(f.n)}">${I.x}</button></div>`).join('')}`:'';
-  return `${!C&&autoFound?`<div class="note up" style="margin:0 0 14px"><b>Ada cadangan datamu</b>Ditemukan cadangan otomatis tanggal ${esc(autoFound.replace(/^cloudiet-|\.json$/g,''))}.<button class="btn" data-act="abRestore">Pulihkan cadangan ini</button></div>`:''}${C?'':`<div class="note"><b>Selamat datang</b>Isi data di bawah sekali saja. Bisa diubah kapan pun, misalnya saat berat badanmu turun.</div>`}
+  return `<div class="cols"><div class="col">${!C&&autoFound?`<div class="note up" style="margin:0 0 14px"><b>Ada cadangan datamu</b>Ditemukan cadangan otomatis tanggal ${esc(autoFound.replace(/^cloudiet-|\.json$/g,''))}.<button class="btn" data-act="abRestore">Pulihkan cadangan ini</button></div>`:''}${C?'':`<div class="note"><b>Selamat datang</b>Isi data di bawah sekali saja. Bisa diubah kapan pun, misalnya saat berat badanmu turun.</div>`}
   <form id="pf" novalidate>
   <span class="lb">Jenis kelamin</span><div class="seg"><label class="${p.s!=='l'?'ck':''}"><input type="radio" name="sx" value="p" ${p.s!=='l'?'checked':''}>Perempuan</label><label class="${p.s==='l'?'ck':''}"><input type="radio" name="sx" value="l" ${p.s==='l'?'checked':''}>Laki-laki</label></div>
   <div class="two"><div><label class="lb" for="pa">Umur</label><input id="pa" type="number" inputmode="numeric" min="18" max="90" value="${p.a}" placeholder="tahun"></div><div><label class="lb" for="ph">Tinggi (cm)</label><input id="ph" type="number" inputmode="decimal" min="120" max="230" value="${p.h}"></div></div>
@@ -888,17 +932,17 @@ function profileHTML(C){
   <span class="lb">Kecepatan turun</span><div class="seg"><label class="${+p.def!==500?'ck':''}"><input type="radio" name="df" value="300" ${+p.def!==500?'checked':''}>Pelan (±0,3 kg/minggu)</label><label class="${+p.def===500?'ck':''}"><input type="radio" name="df" value="500" ${+p.def===500?'checked':''}>Sedang (±0,5 kg/minggu)</label></div>
   <p class="err" id="pe"></p>
   <button class="btn" type="submit">${C?'Simpan perubahan':'Hitung targetku'}</button>
-  </form>${res}${cus}
+  </form>${res}</div><div class="col">${cus}
   ${C?remHTML():''}
   ${C?backupHTML():''}
-  ${C?`<button class="btn ghost" data-act="reset" style="margin-top:30px">${resetArm?'Yakin? Ketuk lagi untuk menghapus semua':'Hapus semua data'}</button>`:''}`;
+  ${C?`<button class="btn ghost" data-act="reset" style="margin-top:30px">${resetArm?'Yakin? Ketuk lagi untuk menghapus semua':'Hapus semua data'}</button>`:''}</div></div>`;
 }
 
 function radar(v){
   const cx=160,cy=135,R=90,pt=(i,r)=>{const g=-Math.PI/2+i*Math.PI/2;return[cx+r*Math.cos(g),cy+r*Math.sin(g)]};
   const poly=r=>[0,1,2,3].map(i=>pt(i,r).join(',')).join(' ');
   const lab=[[cx,cy-R-12,'middle'],[cx+R+10,cy+5,'start'],[cx,cy+R+22,'middle'],[cx-R-10,cy+5,'end']];
-  return `<svg viewBox="0 0 320 270" class="rad" role="img" aria-label="Grafik radar: ${AX.map((n,i)=>n+' '+Math.round(v[i])).join(', ')}">${[25,50,75,100].map(x=>`<polygon points="${poly(R*x/100)}" class="rg"/>`).join('')}<polygon points="${v.map((x,i)=>pt(i,R*Math.max(x,4)/100).join(',')).join(' ')}" class="rv"/>${v.map((x,i)=>`<circle cx="${pt(i,R*Math.max(x,4)/100)[0]}" cy="${pt(i,R*Math.max(x,4)/100)[1]}" r="5" class="rp"/>`).join('')}${lab.map(([x,y,an],i)=>`<text x="${x}" y="${y}" text-anchor="${an}">${AX[i]} ${Math.round(v[i])}</text>`).join('')}</svg>`;
+  return `<svg viewBox="-30 0 380 270" class="rad" role="img" aria-label="Grafik radar: ${AX.map((n,i)=>n+' '+Math.round(v[i])).join(', ')}">${[25,50,75,100].map(x=>`<polygon points="${poly(R*x/100)}" class="rg"/>`).join('')}<polygon points="${v.map((x,i)=>pt(i,R*Math.max(x,4)/100).join(',')).join(' ')}" class="rv"/>${v.map((x,i)=>`<circle cx="${pt(i,R*Math.max(x,4)/100)[0]}" cy="${pt(i,R*Math.max(x,4)/100)[1]}" r="5" class="rp"/>`).join('')}${lab.map(([x,y,an],i)=>`<text x="${x}" y="${y}" text-anchor="${an}">${AX[i]} ${Math.round(v[i])}</text>`).join('')}</svg>`;
 }
 function tips(W){
   const o=[];
@@ -920,13 +964,13 @@ function sportHTML(C){
   <p class="mut" style="margin:8px 0 0">${r.items.length} gerakan · ±${estMin(r,r.lvl)} menit · ${tLabel(r.t)} · sudah ${r.hist.filter(h=>h.L===r.lvl).length}x di level ini</p>
   ${ready(r)?`<div class="note up"><b>Siap naik ke Level ${r.lvl+1}</b>Dua latihan terakhir selesai semua dan tidak terlalu berat.<button class="btn" data-act="rtUp" data-id="${r.id}">Naik ke Level ${r.lvl+1}</button></div>`:struggling(r)?`<p class="mut">Level ini masih terasa berat. Ulangi dulu sampai lebih ringan, itu wajar.</p>`:''}
   <button class="btn" data-act="rtOpen" data-id="${r.id}">Lihat dan mulai</button></section>`).join('');
-  return cards+`<button class="btn ghost" data-act="rbNew" style="margin:-2px 0 16px">${I.plus} Buat workout sendiri</button>
-  <section class="meal"><header><span class="mi" style="background:var(--sky)">${I.gym}</span><h3>Latihan hari ini</h3><span>${fmt(exTot(k))} kkal</span></header>${L.length?L.map((e,i)=>`<div class="ent"><div><b>${esc(exName(e))}</b><small>${e.L?'Level '+e.L+' · ':''}${e.min} menit · ${LV[e.lv]} · ${contrib(exType(e),e.lv,e.min)}</small></div><span>${fmt(e.k)}</span><button class="ic" data-act="exdel" data-i="${i}" aria-label="Hapus">${I.x}</button></div>`).join(''):'<p class="mut" style="margin:0 0 8px">Belum ada. Pilih workout di atas lalu ketuk "Aku sudah selesai".</p>'}</section>
+  return `<div class="cols"><div class="col">`+cards+`<button class="btn ghost" data-act="rbNew" style="margin:-2px 0 16px">${I.plus} Buat workout sendiri</button>
+  <section class="meal"><header><span class="mi" style="background:var(--sky)">${I.gym}</span><h3>Latihan hari ini</h3><span>${fmt(exTot(k))} kkal</span></header>${L.length?L.map((e,i)=>`<div class="ent"><div><b>${esc(exName(e))}</b><small>${e.L?'Level '+e.L+' · ':''}${e.min} menit · ${LV[e.lv]} · ${contrib(exType(e),e.lv,e.min)}</small></div><span>${fmt(e.k)}</span><button class="ic" data-act="exdel" data-i="${i}" aria-label="Hapus">${I.x}</button></div>`).join(''):'<p class="mut" style="margin:0 0 8px">Belum ada. Pilih workout di atas lalu ketuk "Aku sudah selesai".</p>'}</section></div><div class="col">
   <section class="bars"><h2 style="margin:0">Nilai 7 hari terakhir</h2><p class="mut" style="margin:2px 0 0">${W.any?W.score+' dari 100 · '+lbl:'Belum ada catatan'}</p>${radar(W.v)}
   ${AX.map((n,i)=>`<div class="br"><span>${n}</span><div class="bt"><i style="width:${W.v[i]}%"></i></div><b>${Math.round(W.v[i])}</b></div>`).join('')}
   <p class="fine">Patokan: 150 menit kardio sedang per minggu (menit berat dihitung dua kali, ringan setengah), kekuatan dan kelenturan masing-masing 2 hari, plus cukup hari istirahat.</p></section>
   <div class="note"><b>Saran untuk minggu ini</b><ul class="tip">${tips(W).map(t=>`<li>${t}</li>`).join('')}</ul></div>
-  <p class="fine">Kalori terbakar adalah perkiraan dari jenis latihan, durasi, seberapa capek, dan berat badanmu. Hanya setengahnya yang ditambahkan ke jatah makan karena perkiraan seperti ini biasanya terlalu tinggi.</p>`;
+  <p class="fine">Kalori terbakar adalah perkiraan dari jenis latihan, durasi, seberapa capek, dan berat badanmu. Hanya setengahnya yang ditambahkan ke jatah makan karena perkiraan seperti ini biasanya terlalu tinggi.</p></div></div>`;
 }
 
 function rtSheet(){
@@ -1062,19 +1106,19 @@ function charHTML(){
   const X=charStats(),Sk=streak(),tk=dk(today()),mine=S.wins[tk]||[],mx=Math.max(20,...X.st);
   const tot=WINS.map(([id,n])=>[n,Object.values(S.wins).filter(L=>L.includes(id)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   const dots=[...Array(7)].map((_,i)=>{const d=addDays(today(),i-6);return `<div class="dt${activeDay(dk(d))?' on':''}"><i></i><span>${DAYS[d.getDay()]}</span></div>`}).join('');
-  return `<section class="bars"><h2 style="margin:0 0 6px">Stat karakter</h2>
+  return `<div class="cols"><div class="col"><section class="bars"><h2 style="margin:0 0 6px">Stat karakter</h2>
   ${[['Stamina','dari latihan kardio'],['Kekuatan','dari latihan kekuatan'],['Kelincahan','dari latihan kelenturan']].map(([n,d],i)=>`<div class="br"><span>${n}</span><div class="bt"><i style="width:${X.st[i]/mx*100}%"></i></div><b>${X.st[i]}</b></div>`).join('')}
   <p class="fine" style="margin-top:4px">Stamina naik dari latihan kardio, Kekuatan dari latihan kekuatan, Kelincahan dari kelenturan. Semuanya diambil otomatis dari tab Olahraga.</p></section>
   <section class="meal sk"><header><span class="mi" style="background:var(--butter)">${I.star}</span><h3>Streak santai</h3><span>${Sk.n} hari</span></header>
   <div class="dots">${dots}</div>
   <p class="mut" style="margin:10px 0 6px">Hari dihitung kalau kamu mencatat makan, olahraga, atau kemenangan kecil. Bolong sehari tidak apa-apa: ada <b>${Sk.free} jatah libur</b> tersisa dalam 7 hari ini, jadi streak-mu tidak langsung hangus.</p></section>
-  <section class="meal"><header><span class="mi" style="background:var(--mint)">${I.plus}</span><h3>Kemenangan kecil hari ini</h3><span>+5 XP</span></header>
+  </div><div class="col"><section class="meal"><header><span class="mi" style="background:var(--mint)">${I.plus}</span><h3>Kemenangan kecil hari ini</h3><span>+5 XP</span></header>
   <p class="mut" style="margin:0 0 10px">Kemajuan tidak cuma dari timbangan. Ketuk yang kamu rasakan hari ini.</p>
   <div class="wins">${WINS.map(([id,n])=>`<button class="chip${mine.includes(id)?' on':''}" data-act="win" data-id="${id}">${n}</button>`).join('')}</div>
   ${tot.length?`<p class="lb" style="margin-top:14px">Sejauh ini</p>${tot.map(([n,c])=>`<div class="br"><span style="grid-column:1/3">${n}</span><b>${c}x</b></div>`).join('')}`:''}</section>
   <section class="bars"><h2 style="margin:0 0 6px">Bentuk yang bisa dibuka</h2>
   ${TIERS.map(([l,n,d])=>`<div class="tier${X.lv>=l?' on':''}"><b>Level ${l}</b><span>${n} · ${d}</span><em>${X.lv>=l?'Terbuka':'Terkunci'}</em></div>`).join('')}
-  <p class="fine">XP didapat dari: 1 XP per menit olahraga, 10 XP per hari mencatat makan, 1 XP per gelas air, 5 XP per kemenangan kecil, dan 50 XP setiap naik level workout.</p></section>`;
+  <p class="fine">XP didapat dari: 1 XP per menit olahraga, 10 XP per hari mencatat makan, 1 XP per gelas air, 5 XP per kemenangan kecil, dan 50 XP setiap naik level workout.</p></section></div></div>`;
 }
 
 let play=null,pvT=0,AC=null,WL=null;
@@ -1120,7 +1164,8 @@ function render(){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const C=S.profile?calc(S.profile):null;
   $('#top').innerHTML=topHTML(C);
-  $('#main').innerHTML=tab==='char'?charHTML():tab==='today'?todayHTML(C):tab==='week'?weekHTML(C)+(C?weightCard(C):''):tab==='profile'?profileHTML(C):sportHTML(C);
+  document.body.dataset.page=tab;document.body.dataset.hero=(C&&(tab==='today'||tab==='sport'))||tab==='char'?'1':'0';document.body.dataset.ready=C?'1':'0';
+  $('#main').innerHTML=tab==='char'?charHTML():tab==='today'?todayHTML(C):tab==='week'?(C?cols(weekHTML(C),weightCard(C)):weekHTML(C)):tab==='profile'?profileHTML(C):sportHTML(C);
   renderSheet();
 }
 
@@ -1253,7 +1298,7 @@ if(NATIVE){
   APP.addListener('backButton',goBack);
   APP.addListener('resume',()=>{if(dk(cur)!==dk(today())&&!sheet)cur=today();remRefresh().then(()=>{if(!play&&!sheet)render();remSync();wgPull().then(wgPush)})});
   APP.addListener('appUrlOpen',e=>openUrl(e.url));
-  APP.getLaunchUrl().then(r=>r&&openUrl(r.url)).catch(()=>{});
+  APP.getLaunchUrl&&APP.getLaunchUrl().then(r=>r&&openUrl(r.url)).catch(()=>{});
   if(WG)WG.addListener('water',wgPull);
   wgPull().then(wgPush);autoBackup();autoFind();
   LNP.addListener('localNotificationActionPerformed',ev=>openFrom(ev.notification&&ev.notification.extra));
