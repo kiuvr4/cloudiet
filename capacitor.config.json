@@ -1,0 +1,14 @@
+{
+  "appId": "com.cloudiet.app",
+  "appName": "Cloudiet",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#d9edff"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_cloud",
+      "iconColor": "#5aaef5"
+    }
+  }
+}
