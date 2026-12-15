@@ -2,11 +2,18 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#d9edff">
 <title>Cloudiet</title>
-<meta name="claude:search" content="Cloudiet, aplikasi pencatat kalori untuk defisit kalori yang santai, dengan database makanan Indonesia dan takaran rumahan. Pengguna mengisi profil untuk menghitung target kalori dan protein, mencatat makanan per waktu makan, menambah makanan sendiri, mencatat olahraga pilihan sendiri yang dinilai lewat grafik radar (kardio, kekuatan, kelenturan, pemulihan), dan melihat rata-rata mingguan dan grafik tren berat badan, latihan terpandu dengan timer, cadangan data, plus karakter awan yang naik level, streak santai, dan catatan kemenangan kecil. Tampilan pastel lembut (biru langit dan kuning mentega) bernuansa dreamy (langit, awan blur, bintang berkelip) dengan cincin kalori, mirip FatSecret atau MyFitnessPal versi sederhana.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+/* Poppins disimpan di dalam aplikasi supaya tetap jalan tanpa internet */
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/poppins-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/poppins-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/poppins-latin-800-normal.woff2) format('woff2')}
+</style>
 <style>
 :root{color-scheme:light;--bg:#f6faff;--ink:#24384c;--mut:#71849a;--line:#e2ecf6;--card:#fff;--soft:#e2f0ff;--butter:#ffe08a;--pink:#ffbfcf;--sky:#8cc8ff;--mint:#9be3c4;--dk:#24384c;--sh:0 6px 22px #8fb4d424}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
@@ -292,6 +299,22 @@ textarea:focus{border-color:var(--sky);outline:none}
 .rgrid span{display:block;font-size:12px;font-weight:600;color:var(--mut)}.rgrid b{display:block;font-size:28px;font-weight:800;line-height:1.15}
 .rwin{margin:0 0 10px;font-size:14px}.rmsg{margin:0;background:#ffffff8c;border-radius:16px;padding:12px;font-size:15px}
 .rbrand{margin:14px 0 0;text-align:center;font-weight:800;letter-spacing:.02em;color:#5aaef5}
+/* Aplikasi Android: beri ruang untuk status bar, notch, dan tombol navigasi HP */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.top{padding-top:calc(14px + env(safe-area-inset-top))}
+.nav{bottom:calc(12px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+.pn{padding-bottom:calc(24px + env(safe-area-inset-bottom));max-height:calc(90vh - env(safe-area-inset-top))}
+.pv{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+/* Pengingat */
+.rm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-top:1.5px dashed #ffffffcc;padding:10px 0}
+.rm small{display:block;color:var(--mut);font-size:13px}
+.rm input[type=time],.rm select{width:auto;min-height:44px;padding:6px 10px;font-weight:700}
+.rm.off input,.rm.off select{opacity:.45}
+.sw{position:relative;width:52px;height:32px;border-radius:16px;background:#c9d6e3;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #24384c33;transition:transform .2s}
+.sw[aria-checked=true]{background:#5aaef5}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.rmh{display:flex;align-items:center;gap:12px}.rmh h2{flex:1;margin:0}
 </style>
 <script>
 {
@@ -538,7 +561,70 @@ function seed(){if(S.routines)return;S.routines=[{id:'r1',n:'LE SSERAFIM Workout
 {n:'Crunches',sets:4,reps:25,sec:0,easy:''}]}]}
 seed();
 S.char=Object.assign({name:'Kumo',lv:1},S.char||{});S.wins=S.wins||{};S.combos=S.combos||[];S.water=S.water||{};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}remQueue()};
+
+/* ===== Pengingat (notifikasi lokal, hanya di aplikasi Android) =====
+   Dijadwalkan 14 hari ke depan dan disusun ulang setiap data berubah atau aplikasi dibuka,
+   jadi pengingat hari ini otomatis dilewati kalau kamu sudah mencatatnya. */
+const CAP=window.Capacitor, NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const LNP=NATIVE?CAP.Plugins.LocalNotifications:null, APP=NATIVE?CAP.Plugins.App:null;
+const REM=[
+ {id:'sarapan',n:'Sarapan',d:'Kalau sarapan belum dicatat',t:'07:30',on:true,tab:'today',meal:0,msg:['Selamat pagi! Sudah sarapan? Jangan lupa dicatat, ya.','Pagi! Sarapan dulu biar semangat, lalu catat di Cloudiet.','Perut kenyang, hari lebih semangat. Yuk catat sarapanmu.']},
+ {id:'siang',n:'Makan siang',d:'Kalau makan siang belum dicatat',t:'12:30',on:true,tab:'today',meal:1,msg:['Waktunya makan siang. Yuk catat menunya!','Makan siang apa hari ini? Catat dulu biar nggak lupa.','Jangan skip makan siang, ya. Aku tunggu catatannya.']},
+ {id:'malam',n:'Makan malam',d:'Kalau makan malam belum dicatat',t:'19:00',on:true,tab:'today',meal:2,msg:['Makan malam sudah? Catat sebelum lupa, ya.','Yuk catat makan malam, biar ringkasan hari ini lengkap.','Sedikit lagi harimu lengkap. Catat makan malammu, yuk.']},
+ {id:'air',n:'Minum air',d:'4 kali sehari, mulai jam ini tiap 3 jam',t:'09:00',on:true,tab:'today',msg:['Minum segelas air dulu, yuk. Aku juga haus.','Waktunya minum! Ketuk satu gelas di Cloudiet.','Sudah minum air belum? Segelas dulu, yuk.','Jangan lupa minum, biar nggak gampang lapar.']},
+ {id:'olahraga',n:'Olahraga',d:'Kalau hari ini belum latihan',t:'17:00',on:false,tab:'sport',msg:['Gerak sebentar, yuk. Jalan santai 15 menit juga sudah bagus.','Workout hari ini? Pelan-pelan saja, yang penting bergerak.','Badan butuh gerak sedikit. Aku temani, yuk!']},
+ {id:'timbang',n:'Timbang mingguan',d:'Sekali seminggu, pagi setelah bangun',t:'06:30',on:true,wd:1,tab:'week',msg:['Hari timbang! Timbang setelah bangun, lalu catat di tab Minggu.','Pagi! Saatnya timbang mingguan. Ingat, yang penting garis trennya.']}];
+function remInit(){const o=S.rem||{};S.rem={on:!!o.on,items:{}};REM.forEach(r=>{const x=(o.items||{})[r.id]||{};S.rem.items[r.id]={on:'on' in x?!!x.on:r.on,t:/^\d\d:\d\d$/.test(x.t)?x.t:r.t,wd:r.wd!==undefined?(x.wd>=0&&x.wd<=6?+x.wd:r.wd):undefined}})}
+remInit();
+let remT=0,remPerm=null,remExact=null;
+function remQueue(){if(!NATIVE)return;clearTimeout(remT);remT=setTimeout(remSync,1500)}
+async function remSync(){
+  if(!LNP)return;
+  try{
+    const P=await LNP.getPending();if(P.notifications.length)await LNP.cancel({notifications:P.notifications.map(n=>({id:n.id}))});
+    if(!S.rem.on||!S.profile)return;
+    if((await LNP.checkPermissions()).display!=='granted')return;
+    const now=Date.now(),out=[],nm=S.char.name||'Kumo';
+    for(let d=0;d<14;d++){
+      const day=addDays(today(),d),k=dk(day),isT=d===0;
+      REM.forEach((r,ri)=>{const c=S.rem.items[r.id];if(!c.on)return;
+        if(r.wd!==undefined&&day.getDay()!==c.wd)return;
+        if(isT){if(r.meal!==undefined&&(S.log[k]||[]).some(e=>e.m===r.meal))return;
+          if(r.id==='olahraga'&&(S.ex[k]||[]).length)return;
+          if(r.id==='timbang'&&S.weights&&S.weights[k])return;
+          if(r.id==='air'&&(S.water[k]||0)>=8)return}
+        const [h,m]=c.t.split(':').map(Number),slots=r.id==='air'?[0,3,6,9]:[0];
+        slots.forEach((add,si)=>{const at=new Date(day);at.setHours(h+add,m,0,0);
+          if(at.getDate()!==day.getDate()||+at<=now+30000)return;
+          if(r.id==='air'&&isT&&(S.water[k]||0)>=2*(si+1))return;
+          out.push({id:1000+d*100+ri*10+si,title:nm,body:r.msg[(day.getDate()+si)%r.msg.length],channelId:'pengingat',smallIcon:'ic_stat_cloud',iconColor:'#5aaef5',
+            schedule:{at,allowWhileIdle:true},extra:{tab:r.tab,meal:r.meal===undefined?-1:r.meal}})})});
+    }
+    if(out.length)await LNP.schedule({notifications:out});
+  }catch(e){console.warn('Pengingat gagal dijadwalkan',e)}
+}
+async function remRefresh(){if(!LNP)return;try{remPerm=(await LNP.checkPermissions()).display;remExact=LNP.checkExactNotificationSetting?(await LNP.checkExactNotificationSetting()).exact_alarm:'granted'}catch(e){}}
+async function remEnable(){
+  let p=(await LNP.checkPermissions()).display;
+  if(p!=='granted')p=(await LNP.requestPermissions()).display;
+  remPerm=p;
+  if(p!=='granted'){S.rem.on=false;save();render();toast('Izin notifikasi ditolak. Bisa diizinkan dari Pengaturan HP.');return}
+  S.rem.on=true;save();await remRefresh();render();toast('Pengingat nyala. '+(S.char.name||'Kumo')+' akan mengingatkanmu.');
+}
+function remHTML(){
+  const R=S.rem,DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  if(!NATIVE)return `<h2 style="margin-top:26px">Pengingat</h2><div class="note">Pengingat (notifikasi) hanya jalan di aplikasi Android Cloudiet.</div>`;
+  return `<div class="rmh" style="margin-top:26px"><h2>Pengingat</h2><button class="sw" role="switch" aria-checked="${R.on}" aria-label="Nyalakan pengingat" data-act="remAll"></button></div>
+  <p class="mut" style="margin:6px 0 4px">${esc(S.char.name)} akan mengirim notifikasi kecil. Kalau sudah kamu catat, pengingat hari itu dilewati.</p>
+  ${R.on&&remPerm&&remPerm!=='granted'?`<div class="note warn"><b>Notifikasi diblokir</b>Izinkan notifikasi untuk Cloudiet di Pengaturan HP, lalu buka aplikasi lagi.</div>`:''}
+  ${R.on&&remExact&&remExact!=='granted'?`<div class="note"><b>Biar tepat waktu</b>Android bisa menunda pengingat beberapa menit. Izinkan "Alarm & pengingat" supaya muncul pas di jamnya.<button class="btn ghost" data-act="remExact">Buka pengaturan</button></div>`:''}
+  <div class="bars" style="padding:6px 16px;gap:0;${R.on?'':'opacity:.55'}">${REM.map(r=>{const c=R.items[r.id];return `<div class="rm${c.on?'':' off'}"><div><b>${r.n}</b><small>${r.d}</small>
+  ${r.wd!==undefined?`<select data-rm="wd" data-id="${r.id}" aria-label="Hari timbang" style="margin-top:6px">${DN.map((n,i)=>`<option value="${i}" ${c.wd===i?'selected':''}>${n}</option>`).join('')}</select>`:''}</div>
+  <input type="time" value="${c.t}" data-rm="t" data-id="${r.id}" aria-label="Jam ${r.n}"><button class="sw" role="switch" aria-checked="${c.on}" aria-label="${r.n}" data-act="remOne" data-id="${r.id}"></button></div>`}).join('')}</div>
+  <button class="btn ghost" data-act="remTest" ${R.on?'':'disabled'}>Kirim notifikasi percobaan</button>
+  <p class="fine">Pengingat disusun untuk 2 minggu ke depan setiap kali aplikasi dibuka. Kalau lama tidak dibuka, pengingat berhenti sendiri.</p>`;
+}
 
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
@@ -712,6 +798,7 @@ function profileHTML(C){
   <p class="err" id="pe"></p>
   <button class="btn" type="submit">${C?'Simpan perubahan':'Hitung targetku'}</button>
   </form>${res}${cus}
+  ${C?remHTML():''}
   ${C?backupHTML():''}
   ${C?`<button class="btn ghost" data-act="reset" style="margin-top:30px">${resetArm?'Yakin? Ketuk lagi untuk menghapus semua':'Hapus semua data'}</button>`:''}`;
 }
@@ -968,7 +1055,11 @@ document.addEventListener('click',e=>{
   else if(a==='bkCopy'){const t=$('#bkc');try{navigator.clipboard.writeText(bk.code).then(()=>toast('Kode tersalin')).catch(()=>{t.select();toast('Tekan lama kodenya lalu pilih Salin')})}catch(e){t.select();toast('Tekan lama kodenya lalu pilih Salin')}}
   else if(a==='bkRestore'){const v=$('#bkr').value;let o;try{o=readBackup(v)}catch(e){$('#bke').textContent='Kodenya tidak bisa dibaca. Pastikan tersalin utuh.';bk.arm=false;return}
     if(!bk.arm){bk.arm=true;bk.inp=v;render();return}
-    S=Object.assign({profile:null,custom:[],fav:[],recent:[],log:{},ex:{},wins:{},weights:{}},o);seed();S.char=Object.assign({name:'Kumo',lv:1},S.char||{});S.wins=S.wins||{};S.combos=S.combos||[];S.water=S.water||{};save();bk={code:'',arm:false,inp:''};tab=S.profile?'today':'profile';render();toast('Data berhasil dipulihkan')}
+    S=Object.assign({profile:null,custom:[],fav:[],recent:[],log:{},ex:{},wins:{},weights:{}},o);seed();S.char=Object.assign({name:'Kumo',lv:1},S.char||{});S.wins=S.wins||{};S.combos=S.combos||[];S.water=S.water||{};remInit();save();bk={code:'',arm:false,inp:''};tab=S.profile?'today':'profile';render();toast('Data berhasil dipulihkan')}
+  else if(a==='remAll'){if(S.rem.on){S.rem.on=false;save();render();toast('Pengingat dimatikan')}else remEnable()}
+  else if(a==='remOne'){const c=S.rem.items[b.dataset.id];c.on=!c.on;save();render()}
+  else if(a==='remExact'){LNP.changeExactNotificationSetting&&LNP.changeExactNotificationSetting()}
+  else if(a==='remTest'){LNP.schedule({notifications:[{id:999,title:S.char.name||'Kumo',body:'Halo! Begini nanti pengingatnya muncul.',channelId:'pengingat',smallIcon:'ic_stat_cloud',iconColor:'#5aaef5',schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true},extra:{tab:'profile',meal:-1}}]}).then(()=>toast('Notifikasi muncul dalam 3 detik')).catch(()=>toast('Gagal mengirim notifikasi'))}
   else if(a==='water'){const v=+b.dataset.n,tk=dk(today()),c=S.water[tk]||0,n=v===c?v-1:v;if(n)S.water[tk]=n;else delete S.water[tk];save();render()}
   else if(a==='cbSave'){const mi=+b.dataset.m,its=(S.log[k]||[]).filter(e=>e.m===mi).map(({fid,n,p,k,pr,q})=>({fid,n,p,k,pr,q}));let n=its.map(i=>i.n.replace(/ \(.*\)/,'')).join(' + ');if(n.length>48)n=n.slice(0,46)+'…';S.combos.unshift({id:'m'+Date.now(),n,items:its});save();toast('Disimpan ke Menu favorit')}
   else if(a==='cbAdd'){const c=S.combos.find(x=>x.id===b.dataset.id);(S.log[k]=S.log[k]||[]).push(...c.items.map(i=>({...i,m:sheet.meal})));c.items.forEach(i=>{S.recent=[i.fid,...S.recent.filter(x=>x!==i.fid)].slice(0,25)});save();const m=MEALS[sheet.meal];sheet=null;render();toast('Menu masuk ke '+m)}
@@ -1028,13 +1119,14 @@ document.addEventListener('click',e=>{
   }
   else if(a==='reset'){
     if(!resetArm){resetArm=true;render();return}
-    S={profile:null,custom:[],fav:[],recent:[],log:{},ex:{},wins:{},combos:[],water:{},char:{name:'Kumo',lv:1}};seed();save();resetArm=false;tab='profile';render();toast('Semua data dihapus');
+    S={profile:null,custom:[],fav:[],recent:[],log:{},ex:{},wins:{},combos:[],water:{},char:{name:'Kumo',lv:1}};seed();remInit();save();resetArm=false;tab='profile';render();toast('Semua data dihapus');
   }
 });
 
 document.addEventListener('input',e=>{if(e.target.id==='q'&&sheet){sheet.q=e.target.value;$('#fl').innerHTML=listItems();document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!sheet.q&&c.dataset.f===sheet.f))}});
 document.addEventListener('change',e=>{if(e.target.type==='radio'){document.querySelectorAll(`input[name=${e.target.name}]`).forEach(r=>r.parentNode.classList.toggle('ck',r.checked))}
-if(e.target.id==='cnm'){S.char.name=e.target.value.trim()||'Kumo';save()}});
+if(e.target.id==='cnm'){S.char.name=e.target.value.trim()||'Kumo';save()}
+if(e.target.dataset.rm){const c=S.rem.items[e.target.dataset.id];if(e.target.dataset.rm==='t'){if(/^\d\d:\d\d$/.test(e.target.value))c.t=e.target.value}else c.wd=+e.target.value;save()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;renderSheet()}});
 document.addEventListener('submit',e=>{
   if(e.target.id!=='pf')return;e.preventDefault();
@@ -1046,6 +1138,24 @@ document.addEventListener('submit',e=>{
   save();
   if(first){tab='today';cur=today();render();scrollTo(0,0);toast('Targetmu sudah siap')}else{render();toast('Profil disimpan')}
 });
+
+function goBack(){
+  if(play){if(!play.qa){play.qa=true;renderPlay()}else{stopPlay();toast('Latihan dihentikan')}return}
+  if(!$('#rcp').hidden){const el=$('#rcp');el.hidden=true;el.innerHTML='';document.body.style.overflow='';return}
+  if(sheet){if(sheet.form)sheet.form=false;else if(sheet.sel)sheet.sel=null;else if(sheet.kind==='rt'&&sheet.step==='done')sheet.step='view';else sheet=null;renderSheet();return}
+  if(tab!=='today'&&S.profile){tab='today';cur=today();resetArm=false;bk.arm=false;render();scrollTo(0,0);return}
+  APP.minimizeApp();
+}
+function openFrom(x){if(!x||!S.profile||play)return;tab=x.tab||'today';cur=today();sheet=null;
+  if(tab==='today'&&x.meal>=0)sheet={meal:x.meal,f:S.recent.length?'Terakhir':'Semua',q:'',sel:null,qty:1,form:false};
+  const el=$('#rcp');el.hidden=true;el.innerHTML='';render();scrollTo(0,0)}
+if(NATIVE){
+  APP.addListener('backButton',goBack);
+  APP.addListener('resume',()=>{if(dk(cur)!==dk(today())&&!sheet)cur=today();remRefresh().then(()=>{if(!play&&!sheet)render();remSync()})});
+  LNP.addListener('localNotificationActionPerformed',ev=>openFrom(ev.notification&&ev.notification.extra));
+  LNP.createChannel({id:'pengingat',name:'Pengingat',description:'Pengingat makan, minum, olahraga, dan timbang',importance:4,visibility:1,vibration:true}).catch(()=>{});
+  remRefresh().then(()=>{if(tab==='profile')render();remSync()});
+}
 
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
