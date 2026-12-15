@@ -20,7 +20,7 @@
         <!-- Android 12+: latar langit + ikon awan -->
         <item name="windowSplashScreenBackground">@color/cloudiet_sky</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
-        <item name="windowSplashScreenIconBackgroundColor">#FFE08A</item>
+        <item name="windowSplashScreenIconBackgroundColor">#FFF1C4</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
