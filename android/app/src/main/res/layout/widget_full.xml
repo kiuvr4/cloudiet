@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Area ketuk tombol harus sama dengan pecahan di WidgetRenderer.full() -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/w_img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="@string/widget_desc" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.68" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.16"
+            android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.375" />
+            <TextView android:id="@+id/w_meal" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.2735" android:contentDescription="Tambah makanan" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.017" />
+            <TextView android:id="@+id/w_water" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.2735" android:contentDescription="Tambah satu gelas air" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.061" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.16" />
+    </LinearLayout>
+</FrameLayout>
